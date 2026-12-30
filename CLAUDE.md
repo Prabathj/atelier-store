@@ -31,7 +31,7 @@ Setup: copy `.env.example` to `.env`, fill it in, then run `db:migrate` and `db:
 
 Atelier Store is an eCommerce app at an early stage: a homepage and product pages that read products, categories and stock per size from Postgres (placeholder data with Unsplash photos), plus a wired auth/database chain. Product pages are at `/products/[id]`; product types, price formatting and stock rules are in `src/lib/product.ts`. There are no collection or cart pages, auth tables or sign-in methods yet, so category links point to homepage sections and product pages have no add-to-bag button.
 
-Pages, the header and the footer read the catalogue through `src/lib/catalogue.ts`, which loads it in one query cached with `cacheLife("minutes")`. Product pages set `ensureStatic = "navigation"`, which rejects uncached database calls. Cached stock can be a few minutes old, so anything that sells stock must query the database directly. The homepage has one hand-designed section per category, so a new category also needs a section in `src/app/page.tsx`.
+The homepage has one hand-designed section per category, so a new category also needs a section in `src/app/page.tsx`.
 
 The design system (tokens, buttons, layout utilities) is documented in comments in `src/app/globals.css`; use those utilities before adding new styles.
 
@@ -45,10 +45,23 @@ src/app/api/auth/[...all]/route.ts -> src/lib/auth.ts -> src/db/index.ts -> Neon
 - These three modules are server-only, but nothing enforces it. The `server-only` package was left out deliberately because it breaks the Better Auth CLI, which imports `src/lib/auth.ts`. Client components use `src/lib/auth-client.ts` instead.
 - `src/db/index.ts` passes everything exported from `src/db/schema.ts` to Drizzle, and the Better Auth adapter finds its tables through that same client. Auth tables must be exported from `schema.ts`. `drizzle.config.ts` reads the same file for migrations.
 - `/api/auth/*` returns a 500 (`SCHEMA_MISMATCH`) until those tables exist. Generate them with `npx auth generate`, export them from `schema.ts`, then run `db:generate` and `db:migrate`.
-- The database uses Drizzle's `neon-http` driver, which does not support interactive transactions (`db.transaction`). Use `db.batch`, or switch to the `neon-serverless` WebSocket driver if they are needed.
 
 In pages with `params` or `searchParams`, pass the promise to a child inside `<Suspense>` rather than awaiting it in the page component, even when `generateStaticParams` is used. Otherwise `next dev` reports "encountered URL data during prerendering or a navigation". `next build` does not report it, so check new routes in `next dev` too.
 
 `next.config.ts` enables Cache Components, so data fetching is dynamic unless marked with `use cache`, and the `dynamic` and `runtime` route segment exports are not supported.
 
 Tailwind CSS 4 runs through the `@tailwindcss/turbopack` loader in `next.config.ts`, not PostCSS. There is no `tailwind.config`; theme tokens are in `@theme` in `src/app/globals.css`.
+
+## Database conventions
+
+- **Source of truth:** products, categories and stock live in Postgres. `src/db/seed-data.ts` is only starting data; never import it into the storefront. Photos that belong to the page design stay in `src/lib/editorial.ts`.
+- **Reads:** the storefront reads the catalogue only through `src/lib/catalogue.ts`, which loads it in one query cached with `cacheLife("minutes")`. Keep these reads cached: product pages set `ensureStatic = "navigation"`, which rejects uncached database calls. Split the query if the catalogue reaches hundreds of products.
+- **Stock:** `product_stock` has one row per product and size, and items without sizing use a single `One size` row. This is deliberately not a variant system: no SKUs, options or per-size prices. "Low stock" and "Sold out" are calculated in `src/lib/product.ts`, never stored.
+- **Stale stock:** cached stock can be a few minutes old. Anything that sells stock must query the database directly.
+- **Ids:** product and category ids are readable slugs used in URLs, so changing one breaks links.
+- **Order:** display order comes from the `position` columns. Always sort by them, including for sizes.
+- **Prices:** whole Australian dollars, stored as integers.
+- **Integrity:** enforce rules in the schema. Price and quantity have `>= 0` checks, a category with products cannot be deleted, and deleting a product deletes its stock.
+- **Migrations:** edit `src/db/schema.ts`, run `db:generate -- --name <name>`, review the SQL, then run `db:migrate`. It runs against the database in `.env`, so use a development database or Neon branch. Deploy in this order: migrate, seed, build.
+- **Seeding:** `db:seed` must stay safe to rerun. It uses `onConflictDoNothing` so it never overwrites edited prices or stock.
+- **Transactions:** the `neon-http` driver does not support `db.transaction`. Use `db.batch`, or switch to the `neon-serverless` WebSocket driver if interactive transactions are needed.

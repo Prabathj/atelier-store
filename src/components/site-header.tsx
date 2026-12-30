@@ -1,12 +1,14 @@
 import Link from "next/link";
 
-import { collections } from "@/lib/sample-data";
+import { getCollections } from "@/lib/catalogue";
 import { MobileMenu } from "./mobile-menu";
 
-const shopLinks = collections.map(({ id, name }) => ({ href: `/#${id}`, label: name }));
 const approachLink = { href: "/#approach", label: "Our approach" };
 
-export function SiteHeader() {
+export async function SiteHeader() {
+  const collections = await getCollections();
+  const shopLinks = collections.map(({ id, name }) => ({ href: `/#${id}`, label: name }));
+
   return (
     <header className="site-bar">
       <div>

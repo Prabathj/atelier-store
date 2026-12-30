@@ -1,30 +1,15 @@
-// Placeholder catalogue. Replace with database queries once product tables exist.
+// Starting catalogue for `npm run db:seed`. The storefront reads the database, not this file.
 
-import type { Category, Collection, Product } from "./product";
+import type { Collection, Product } from "@/lib/product";
 
-function unsplash(photo: string, width = 1600): string {
-  return `https://images.unsplash.com/photo-${photo}?w=${width}&q=80&auto=format`;
+function unsplash(photo: string): string {
+  return `https://images.unsplash.com/photo-${photo}?w=1600&q=80&auto=format`;
 }
 
 /** Square crop zoomed in on a point of the photo; x and y run from 0 to 1. */
 function closeUp(photo: string, x: number, y: number): string {
   return `${unsplash(photo)}&h=1600&fit=crop&crop=focalpoint&fp-x=${x}&fp-y=${y}&fp-z=2`;
 }
-
-export const editorial = {
-  hero: {
-    image: unsplash("1483985988355-763728e1935b", 2800),
-    alt: "Woman in sunglasses and a deep burgundy wool coat",
-  },
-  approach: {
-    image: unsplash("1558769132-cb1aea458c5e"),
-    alt: "Knitwear in cream, sand and rust hanging on a rail",
-  },
-  leather: {
-    image: unsplash("1487222477894-8943e31ef7b2", 2800),
-    alt: "Man in sunglasses wearing a brown leather jacket over a shirt and tie",
-  },
-};
 
 export const collections: Collection[] = [
   {
@@ -47,7 +32,7 @@ export const collections: Collection[] = [
   },
 ];
 
-export const bags: Product[] = [
+export const products: Omit<Product, "categoryName">[] = [
   {
     id: "marlow-crossbody",
     category: "bags",
@@ -104,9 +89,6 @@ export const bags: Product[] = [
       { label: "One size", quantity: 0 },
     ],
   },
-];
-
-export const shoes: Product[] = [
   {
     id: "alder-boot",
     category: "shoes",
@@ -192,9 +174,6 @@ export const shoes: Product[] = [
       { label: "EU 39", quantity: 0 },
     ],
   },
-];
-
-export const clothing: Product[] = [
   {
     id: "camden-coat",
     category: "clothing",
@@ -259,26 +238,3 @@ export const clothing: Product[] = [
     ],
   },
 ];
-
-const products = [...bags, ...shoes, ...clothing];
-
-export function getProducts(): Product[] {
-  return products;
-}
-
-export function getProduct(id: string): Product | undefined {
-  return products.find((product) => product.id === id);
-}
-
-export function getCategoryName(category: Category): string {
-  return collections.find(({ id }) => id === category)?.name ?? category;
-}
-
-/** Products from the same category first, then the rest of the catalogue. */
-export function getRelatedProducts(product: Product, count = 4): Product[] {
-  const others = products.filter(({ id }) => id !== product.id);
-  return [
-    ...others.filter(({ category }) => category === product.category),
-    ...others.filter(({ category }) => category !== product.category),
-  ].slice(0, count);
-}

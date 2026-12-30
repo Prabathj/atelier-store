@@ -6,13 +6,8 @@ import { Suspense } from "react";
 
 import { ProductCard } from "@/components/product-card";
 import { ProductSkeleton } from "@/components/product-skeleton";
+import { getProduct, getProducts, getRelatedProducts } from "@/lib/catalogue";
 import { formatPrice, getProductStock, getStock } from "@/lib/product";
-import {
-  getCategoryName,
-  getProduct,
-  getProducts,
-  getRelatedProducts,
-} from "@/lib/sample-data";
 
 // Finish rendering before responding, so unknown products return a real 404 status.
 export const ensureStatic = "navigation";
@@ -20,14 +15,15 @@ export const ensureStatic = "navigation";
 const gallerySizes =
   "(min-width: 100rem) 57rem, (min-width: 64rem) 58vw, (min-width: 41rem) 36rem, 88vw";
 
-export function generateStaticParams() {
-  return getProducts().map(({ id }) => ({ id }));
+// The build fails if this is empty, so the database must be seeded first.
+export async function generateStaticParams() {
+  return (await getProducts()).map(({ id }) => ({ id }));
 }
 
 export async function generateMetadata({
   params,
 }: PageProps<"/products/[id]">): Promise<Metadata> {
-  const product = getProduct((await params).id);
+  const product = await getProduct((await params).id);
   if (!product) return { title: "Product not found | Atelier Store" };
 
   return {
@@ -49,11 +45,11 @@ export default function ProductPage({ params }: PageProps<"/products/[id]">) {
 }
 
 async function ProductDetails({ params }: Pick<PageProps<"/products/[id]">, "params">) {
-  const product = getProduct((await params).id);
+  const product = await getProduct((await params).id);
   if (!product) notFound();
 
   const stock = getProductStock(product);
-  const categoryName = getCategoryName(product.category);
+  const relatedProducts = await getRelatedProducts(product);
   const hasSizes = product.sizes.length > 1;
 
   return (
@@ -97,7 +93,7 @@ async function ProductDetails({ params }: Pick<PageProps<"/products/[id]">, "par
               <li aria-hidden="true">/</li>
               <li>
                 <Link href={`/#${product.category}`} className="link-nav">
-                  {categoryName}
+                  {product.categoryName}
                 </Link>
               </li>
             </ol>
@@ -111,7 +107,7 @@ async function ProductDetails({ params }: Pick<PageProps<"/products/[id]">, "par
           <dl className="mt-stack border-t">
             <div className="flex justify-between gap-4 border-b py-3">
               <dt className="text-muted">Category</dt>
-              <dd>{categoryName}</dd>
+              <dd>{product.categoryName}</dd>
             </div>
             <div className="flex justify-between gap-4 border-b py-3">
               <dt className="text-muted">Availability</dt>
@@ -119,7 +115,7 @@ async function ProductDetails({ params }: Pick<PageProps<"/products/[id]">, "par
                 {stock.label}
               </dd>
             </div>
-            {!hasSizes && (
+            {product.sizes.length === 1 && (
               <div className="flex justify-between gap-4 border-b py-3">
                 <dt className="text-muted">Size</dt>
                 <dd>{product.sizes[0].label}</dd>
@@ -159,7 +155,7 @@ async function ProductDetails({ params }: Pick<PageProps<"/products/[id]">, "par
           You may also like
         </h2>
         <div className="product-grid md:grid-cols-2 lg:grid-cols-4">
-          {getRelatedProducts(product).map((related) => (
+          {relatedProducts.map((related) => (
             <ProductCard
               key={related.id}
               product={related}

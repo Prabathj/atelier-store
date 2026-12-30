@@ -1,8 +1,10 @@
 import Link from "next/link";
 
-import { collections } from "@/lib/sample-data";
+import { getCollections } from "@/lib/catalogue";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const collections = await getCollections();
+
   return (
     <footer className="tone-inverse">
       <div className="container-page flex flex-col gap-stack py-section md:flex-row md:items-end md:justify-between">

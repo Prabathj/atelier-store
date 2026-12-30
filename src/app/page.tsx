@@ -1,11 +1,17 @@
 import Image from "next/image";
 
 import { ProductCard } from "@/components/product-card";
-import { bags, clothing, collections, editorial, shoes } from "@/lib/sample-data";
+import { getCollections, getProducts } from "@/lib/catalogue";
+import { editorial } from "@/lib/editorial";
 
 const gridSizes = "(min-width: 64rem) 25vw, 50vw";
 
-export default function Home() {
+export default async function Home() {
+  const [collections, products] = await Promise.all([getCollections(), getProducts()]);
+  const bags = products.filter(({ category }) => category === "bags");
+  const shoes = products.filter(({ category }) => category === "shoes");
+  const clothing = products.filter(({ category }) => category === "clothing");
+
   return (
     <main id="main" className="flex-1">
       <section

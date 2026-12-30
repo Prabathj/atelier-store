@@ -1,5 +1,3 @@
-export type Category = "bags" | "shoes" | "clothing";
-
 export type ProductSize = {
   label: string;
   quantity: number;
@@ -8,7 +6,9 @@ export type ProductSize = {
 export type Product = {
   /** Also the URL segment: /products/[id]. */
   id: string;
-  category: Category;
+  /** Category id, e.g. "bags". */
+  category: string;
+  categoryName: string;
   name: string;
   detail: string;
   description: string;
@@ -17,13 +17,13 @@ export type Product = {
   image: string;
   alt: string;
   closeUp: string;
-  /** Items without sizing have a single "One size" entry. */
+  /** In display order. Items without sizing have a single "One size" entry. */
   sizes: ProductSize[];
 };
 
 export type Collection = {
   /** Matches the id of the product section on the homepage. */
-  id: Category;
+  id: string;
   name: string;
   image: string;
   alt: string;

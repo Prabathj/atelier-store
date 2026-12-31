@@ -62,6 +62,6 @@ Tailwind CSS 4 runs through the `@tailwindcss/turbopack` loader in `next.config.
 - **Order:** display order comes from the `position` columns. Always sort by them, including for sizes.
 - **Prices:** whole Australian dollars, stored as integers.
 - **Integrity:** enforce rules in the schema. Price and quantity have `>= 0` checks, a category with products cannot be deleted, and deleting a product deletes its stock.
-- **Migrations:** edit `src/db/schema.ts`, run `db:generate -- --name <name>`, review the SQL, then run `db:migrate`. It runs against the database in `.env`, so use a development database or Neon branch. Deploy in this order: migrate, seed, build.
+- **Migrations:** edit `src/db/schema.ts`, run `db:generate -- --name <name>`, review the SQL, then run `db:migrate`. It runs against `DATABASE_URL` from `.env.local`, or `.env` if it is not set there, so use a development database or Neon branch. The `db:*` scripts load `.env.local` explicitly because drizzle-kit reads `.env` first. Deploy in this order: migrate, seed, build.
 - **Seeding:** `db:seed` must stay safe to rerun. It uses `onConflictDoNothing` so it never overwrites edited prices or stock.
 - **Transactions:** the `neon-http` driver does not support `db.transaction`. Use `db.batch`, or switch to the `neon-serverless` WebSocket driver if interactive transactions are needed.

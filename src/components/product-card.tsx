@@ -7,15 +7,17 @@ type ProductCardProps = {
   product: Product;
   /** Rendered image width at each breakpoint, as in the `sizes` attribute. */
   sizes: string;
+  /** Use "eager" for cards visible when the page opens. */
+  loading?: "eager" | "lazy";
 };
 
-export function ProductCard({ product, sizes }: ProductCardProps) {
+export function ProductCard({ product, sizes, loading }: ProductCardProps) {
   const stock = getProductStock(product);
 
   return (
     <article className="group relative">
       <div className="media-frame aspect-portrait">
-        <Image src={product.image} alt={product.alt} fill sizes={sizes} />
+        <Image src={product.image} alt={product.alt} fill sizes={sizes} loading={loading} />
       </div>
       <div className="pt-3 pr-3">
         <h3 className="text-body font-medium">

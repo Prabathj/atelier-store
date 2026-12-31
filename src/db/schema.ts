@@ -1,5 +1,5 @@
 import { relations, sql } from "drizzle-orm";
-import { check, index, integer, pgTable, primaryKey, text } from "drizzle-orm/pg-core";
+import { check, index, integer, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 
 export const categories = pgTable("categories", {
   /** Readable slug. Matches the id of the product section on the homepage. */
@@ -28,6 +28,8 @@ export const products = pgTable(
     closeUpUrl: text("close_up_url").notNull(),
     /** Order within the category. */
     position: integer().notNull(),
+    /** When the product was added. New arrivals are sorted by this, newest first. */
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     index("products_category_id_idx").on(table.categoryId),

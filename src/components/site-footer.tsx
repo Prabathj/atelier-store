@@ -11,6 +11,11 @@ export async function SiteFooter() {
         <p className="text-title">Atelier Store</p>
         <nav aria-label="Footer">
           <ul className="flex flex-wrap gap-x-6">
+            <li>
+              <Link href="/new-arrivals" className="link-nav">
+                New arrivals
+              </Link>
+            </li>
             {collections.map(({ id, name }) => (
               <li key={id}>
                 <Link href={`/#${id}`} className="link-nav">

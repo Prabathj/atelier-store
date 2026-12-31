@@ -17,6 +17,7 @@ export type Product = {
   image: string;
   alt: string;
   closeUp: string;
+  createdAt: Date;
   /** In display order. Items without sizing have a single "One size" entry. */
   sizes: ProductSize[];
 };

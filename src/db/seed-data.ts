@@ -32,6 +32,7 @@ export const collections: Collection[] = [
   },
 ];
 
+/** The `createdAt` dates are samples, spread so that new arrivals mixes the categories. */
 export const products: Omit<Product, "categoryName">[] = [
   {
     id: "marlow-crossbody",
@@ -43,6 +44,7 @@ export const products: Omit<Product, "categoryName">[] = [
     alt: "Chestnut leather crossbody bag with a curved flap",
     closeUp: closeUp("1600857062241-98e5dba7f214", 0.45, 0.58),
     description: "A compact crossbody with a curved flap and a slim strap. Stitched panels keep its shape when it is full.",
+    createdAt: new Date("2026-10-22T00:00:00Z"),
     sizes: [
       { label: "One size", quantity: 8 },
     ],
@@ -57,6 +59,7 @@ export const products: Omit<Product, "categoryName">[] = [
     alt: "Cognac tote in wide woven leather with a chain",
     closeUp: closeUp("1598532163257-ae3c6b2524b6", 0.5, 0.6),
     description: "Wide strips of leather woven into a soft, roomy tote. The chain can be worn or tucked away.",
+    createdAt: new Date("2026-11-26T00:00:00Z"),
     sizes: [
       { label: "One size", quantity: 2 },
     ],
@@ -71,6 +74,7 @@ export const products: Omit<Product, "categoryName">[] = [
     alt: "Mauve grained leather satchel with two buckles",
     closeUp: closeUp("1605733513597-a8f8341084e6", 0.5, 0.6),
     description: "A small structured satchel with a top handle and two buckled straps.",
+    createdAt: new Date("2026-12-10T00:00:00Z"),
     sizes: [
       { label: "One size", quantity: 5 },
     ],
@@ -85,6 +89,7 @@ export const products: Omit<Product, "categoryName">[] = [
     alt: "Hand holding a small burgundy embossed leather bag",
     closeUp: closeUp("1575032617751-6ddec2089882", 0.6, 0.65),
     description: "An upright mini bag in glossy embossed leather, closed with a gold-tone clasp.",
+    createdAt: new Date("2026-09-17T00:00:00Z"),
     sizes: [
       { label: "One size", quantity: 0 },
     ],
@@ -99,6 +104,7 @@ export const products: Omit<Product, "categoryName">[] = [
     alt: "Pair of dark brown lace-up leather boots",
     closeUp: closeUp("1608256246200-53e635b5b65f", 0.55, 0.55),
     description: "A lace-up boot with a stitched cap toe and a low stacked heel, in leather that darkens with wear.",
+    createdAt: new Date("2026-11-20T00:00:00Z"),
     sizes: [
       { label: "EU 41", quantity: 4 },
       { label: "EU 42", quantity: 6 },
@@ -116,6 +122,7 @@ export const products: Omit<Product, "categoryName">[] = [
     alt: "Pair of bone pointed pumps with a slim heel",
     closeUp: closeUp("1535043934128-cf0b28d52f95", 0.4, 0.65),
     description: "A pointed pump on a slim heel, in finely textured leather.",
+    createdAt: new Date("2026-11-05T00:00:00Z"),
     sizes: [
       { label: "EU 36", quantity: 0 },
       { label: "EU 37", quantity: 1 },
@@ -133,6 +140,7 @@ export const products: Omit<Product, "categoryName">[] = [
     alt: "Pair of walnut double monk strap shoes",
     closeUp: closeUp("1533867617858-e7b97e060509", 0.5, 0.45),
     description: "Two buckled straps over a clean cap toe. Formal enough for a suit, easy enough without one.",
+    createdAt: new Date("2026-10-08T00:00:00Z"),
     sizes: [
       { label: "EU 41", quantity: 3 },
       { label: "EU 42", quantity: 5 },
@@ -150,6 +158,7 @@ export const products: Omit<Product, "categoryName">[] = [
     alt: "Sage green suede brogue on a pale pink plinth",
     closeUp: closeUp("1560343090-f0409e92791a", 0.5, 0.65),
     description: "A lace-free brogue in soft suede, with punched detailing and a natural-toned sole.",
+    createdAt: new Date("2026-12-07T00:00:00Z"),
     sizes: [
       { label: "EU 37", quantity: 2 },
       { label: "EU 38", quantity: 4 },
@@ -167,6 +176,7 @@ export const products: Omit<Product, "categoryName">[] = [
     alt: "Hand holding a pair of midnight blue suede pumps",
     closeUp: closeUp("1515347619252-60a4bf4fff4f", 0.5, 0.6),
     description: "A rounded suede pump with a contrasting heel.",
+    createdAt: new Date("2026-09-24T00:00:00Z"),
     sizes: [
       { label: "EU 36", quantity: 0 },
       { label: "EU 37", quantity: 0 },
@@ -184,6 +194,7 @@ export const products: Omit<Product, "categoryName">[] = [
     alt: "Camel wool coat tied at the waist",
     closeUp: closeUp("1539533018447-63fcce2678e3", 0.5, 0.3),
     description: "A knee-length wool coat with wide lapels and a tie belt. Cut with room for a knit underneath.",
+    createdAt: new Date("2026-12-14T00:00:00Z"),
     sizes: [
       { label: "XS", quantity: 2 },
       { label: "S", quantity: 5 },
@@ -201,6 +212,7 @@ export const products: Omit<Product, "categoryName">[] = [
     alt: "Terracotta bomber jacket on a hanger",
     closeUp: closeUp("1591047139829-d91aecb6caea", 0.5, 0.4),
     description: "A light bomber with a ribbed collar, cuffs and hem, and a zipped pocket on the sleeve.",
+    createdAt: new Date("2026-10-15T00:00:00Z"),
     sizes: [
       { label: "S", quantity: 3 },
       { label: "M", quantity: 6 },
@@ -217,6 +229,7 @@ export const products: Omit<Product, "categoryName">[] = [
     alt: "Black leather biker jacket laid on white fabric",
     closeUp: closeUp("1551028719-00167b16eac5", 0.45, 0.8),
     description: "A classic biker shape with snap lapels and zipped pockets, in smooth black leather.",
+    createdAt: new Date("2026-12-01T00:00:00Z"),
     sizes: [
       { label: "S", quantity: 0 },
       { label: "M", quantity: 1 },
@@ -233,6 +246,7 @@ export const products: Omit<Product, "categoryName">[] = [
     alt: "Ecru knitted poncho with a fringed hem on a hanger",
     closeUp: closeUp("1434389677669-e08b4cac3105", 0.5, 0.5),
     description: "An open-knit cotton layer with a soft V neckline and a long fringed hem.",
+    createdAt: new Date("2026-11-12T00:00:00Z"),
     sizes: [
       { label: "One size", quantity: 7 },
     ],

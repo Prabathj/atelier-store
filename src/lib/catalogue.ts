@@ -50,6 +50,7 @@ export async function getProducts(): Promise<Product[]> {
       image: product.imageUrl,
       alt: product.imageAlt,
       closeUp: product.closeUpUrl,
+      createdAt: product.createdAt,
       sizes: product.stock.map(({ size, quantity }) => ({ label: size, quantity })),
     })),
   );
@@ -57,6 +58,13 @@ export async function getProducts(): Promise<Product[]> {
 
 export async function getProduct(id: string): Promise<Product | undefined> {
   return (await getProducts()).find((product) => product.id === id);
+}
+
+/** Newest first. Products added at the same time stay in display order. */
+export async function getNewArrivals(count = 8): Promise<Product[]> {
+  return (await getProducts())
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+    .slice(0, count);
 }
 
 /** Products from the same category first, then the rest of the catalogue. */

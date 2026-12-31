@@ -29,7 +29,7 @@ Setup: copy `.env.example` to `.env`, fill it in, then run `db:migrate` and `db:
 
 ## Architecture
 
-Atelier Store is an eCommerce app at an early stage: a homepage and product pages that read products, categories and stock per size from Postgres (placeholder data with Unsplash photos), plus a wired auth/database chain. Product pages are at `/products/[id]`; product types, price formatting and stock rules are in `src/lib/product.ts`. There are no collection or cart pages, auth tables or sign-in methods yet, so category links point to homepage sections and product pages have no add-to-bag button.
+Atelier Store is an eCommerce app at an early stage: a homepage, a new arrivals page and product pages that read products, categories and stock per size from Postgres (placeholder data with Unsplash photos), plus a wired auth/database chain. Product pages are at `/products/[id]` and the newest products are at `/new-arrivals`; product types, price formatting and stock rules are in `src/lib/product.ts`. There are no collection or cart pages, auth tables or sign-in methods yet, so category links point to homepage sections and product pages have no add-to-bag button.
 
 The homepage has one hand-designed section per category, so a new category also needs a section in `src/app/page.tsx`.
 
@@ -59,9 +59,9 @@ Tailwind CSS 4 runs through the `@tailwindcss/turbopack` loader in `next.config.
 - **Stock:** `product_stock` has one row per product and size, and items without sizing use a single `One size` row. This is deliberately not a variant system: no SKUs, options or per-size prices. "Low stock" and "Sold out" are calculated in `src/lib/product.ts`, never stored.
 - **Stale stock:** cached stock can be a few minutes old. Anything that sells stock must query the database directly.
 - **Ids:** product and category ids are readable slugs used in URLs, so changing one breaks links.
-- **Order:** display order comes from the `position` columns. Always sort by them, including for sizes.
+- **Order:** display order comes from the `position` columns. Always sort by them, including for sizes. The exception is `/new-arrivals`, which sorts by `products.created_at`, newest first.
 - **Prices:** whole Australian dollars, stored as integers.
 - **Integrity:** enforce rules in the schema. Price and quantity have `>= 0` checks, a category with products cannot be deleted, and deleting a product deletes its stock.
 - **Migrations:** edit `src/db/schema.ts`, run `db:generate -- --name <name>`, review the SQL, then run `db:migrate`. It runs against `DATABASE_URL` from `.env.local`, or `.env` if it is not set there, so use a development database or Neon branch. The `db:*` scripts load `.env.local` explicitly because drizzle-kit reads `.env` first. Deploy in this order: migrate, seed, build.
-- **Seeding:** `db:seed` must stay safe to rerun. It uses `onConflictDoNothing` so it never overwrites edited prices or stock.
+- **Seeding:** `db:seed` must stay safe to rerun. It uses `onConflictDoNothing` so it never overwrites edited prices or stock. Give every seed product a fixed `createdAt`, so a product that is seeded again does not count as new.
 - **Transactions:** the `neon-http` driver does not support `db.transaction`. Use `db.batch`, or switch to the `neon-serverless` WebSocket driver if interactive transactions are needed.

@@ -23,6 +23,7 @@ const productRows = data.products.map((product, position) => ({
   imageUrl: product.image,
   imageAlt: product.alt,
   closeUpUrl: product.closeUp,
+  createdAt: product.createdAt,
   position,
 }));
 

@@ -1,6 +1,8 @@
 import { relations, sql } from "drizzle-orm";
 import { check, index, integer, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 
+export * from "./auth-schema";
+
 export const categories = pgTable("categories", {
   /** Readable slug. Matches the id of the product section on the homepage. */
   id: text().primaryKey(),

@@ -36,10 +36,20 @@ export async function SiteHeader() {
       <Link href="/" className="text-heading tracking-tight">
         Atelier Store
       </Link>
-      <div>
+      <div className="flex gap-6">
         <Link href={approachLink.href} className="link-nav max-md:hidden">
           {approachLink.label}
         </Link>
+        {/* The same link for everyone: reading the session here would make every page dynamic. */}
+        <Suspense
+          fallback={
+            <Link href="/account" className="link-nav">
+              Account
+            </Link>
+          }
+        >
+          <NavLink href="/account">Account</NavLink>
+        </Suspense>
       </div>
     </header>
   );

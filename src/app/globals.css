@@ -220,6 +220,28 @@
   cursor: pointer;
 }
 
+/* ---------- Form fields: `field-label` above `field` ---------- */
+
+@utility field-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* 16px text, so iOS does not zoom in on focus. */
+@utility field {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
 /* ---------- Links ---------- */
 
 /* Inline or call-to-action link: underlined at rest. */

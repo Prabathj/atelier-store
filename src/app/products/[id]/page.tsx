@@ -4,10 +4,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { AddToCartForm } from "@/components/add-to-cart-form";
 import { ProductCard } from "@/components/product-card";
 import { ProductSkeleton } from "@/components/product-skeleton";
 import { getProduct, getProducts, getRelatedProducts } from "@/lib/catalogue";
-import { formatPrice, getProductStock, getStock } from "@/lib/product";
+import { formatPrice, getProductStock } from "@/lib/product";
 
 // Finish rendering before responding, so unknown products return a real 404 status.
 export const ensureStatic = "navigation";
@@ -50,7 +51,6 @@ async function ProductDetails({ params }: Pick<PageProps<"/products/[id]">, "par
 
   const stock = getProductStock(product);
   const relatedProducts = await getRelatedProducts(product);
-  const hasSizes = product.sizes.length > 1;
 
   return (
     <>
@@ -123,30 +123,7 @@ async function ProductDetails({ params }: Pick<PageProps<"/products/[id]">, "par
             )}
           </dl>
 
-          {hasSizes && (
-            <section aria-labelledby="sizes-title" className="mt-stack">
-              <h2 id="sizes-title" className="text-heading">
-                Sizes
-              </h2>
-              <ul className="mt-3 border-t">
-                {product.sizes.map(({ label, quantity }) => {
-                  const size = getStock(quantity);
-                  const soldOut = size.status === "sold-out";
-                  return (
-                    <li
-                      key={label}
-                      className={`flex justify-between gap-4 border-b py-3 ${soldOut ? "text-muted" : ""}`}
-                    >
-                      <span className={soldOut ? "line-through" : undefined}>{label}</span>
-                      <span className={size.status === "low-stock" ? "font-medium" : undefined}>
-                        {size.label}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          )}
+          <AddToCartForm productId={product.id} sizes={product.sizes} />
         </div>
       </div>
 

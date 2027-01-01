@@ -2,10 +2,16 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { getCollections } from "@/lib/catalogue";
+import { CartCount } from "./cart-count";
 import { MobileMenu } from "./mobile-menu";
 import { NavLink } from "./nav-link";
 
 const newArrivalsLink = { href: "/new-arrivals", label: "New arrivals" };
+const cartLabel = (
+  <span className="whitespace-nowrap">
+    Cart <CartCount />
+  </span>
+);
 const approachLink = { href: "/#approach", label: "Our approach" };
 
 export async function SiteHeader() {
@@ -36,7 +42,7 @@ export async function SiteHeader() {
       <Link href="/" className="text-heading tracking-tight">
         Atelier Store
       </Link>
-      <div className="flex gap-6">
+      <div className="flex gap-4 md:gap-6">
         <Link href={approachLink.href} className="link-nav max-md:hidden">
           {approachLink.label}
         </Link>
@@ -49,6 +55,16 @@ export async function SiteHeader() {
           }
         >
           <NavLink href="/account">Account</NavLink>
+        </Suspense>
+        {/* The browser fills in the count, for the same reason. */}
+        <Suspense
+          fallback={
+            <Link href="/cart" className="link-nav">
+              {cartLabel}
+            </Link>
+          }
+        >
+          <NavLink href="/cart">{cartLabel}</NavLink>
         </Suspense>
       </div>
     </header>

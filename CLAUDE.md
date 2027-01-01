@@ -30,7 +30,7 @@ Setup: copy `.env.example` to `.env`, fill it in, then run `db:migrate` and `db:
 
 ## Architecture
 
-Atelier Store is an eCommerce app at an early stage: a homepage, a new arrivals page and product pages that read products, categories and stock per size from Postgres (placeholder data with Unsplash photos), plus email and password accounts with a protected `/account` and an admin-only `/admin`. Product pages are at `/products/[id]` and the newest products are at `/new-arrivals`; product types, price formatting and stock rules are in `src/lib/product.ts`. There are no collection or cart pages yet, so category links point to homepage sections and product pages have no add-to-bag button.
+Atelier Store is an eCommerce app at an early stage: a homepage, a new arrivals page and product pages that read products, categories and stock per size from Postgres (placeholder data with Unsplash photos), plus a cart at `/cart`, and email and password accounts with a protected `/account` and an admin-only `/admin`. Product pages are at `/products/[id]` and the newest products are at `/new-arrivals`; product types, price formatting and stock rules are in `src/lib/product.ts`. There are no collection pages yet, so category links point to homepage sections, and there is no checkout.
 
 The homepage has one hand-designed section per category, so a new category also needs a section in `src/app/page.tsx`.
 
@@ -51,6 +51,8 @@ src/app/api/auth/[...all]/route.ts -> src/lib/auth.ts -> src/db/index.ts -> Neon
 
 In pages with `params` or `searchParams`, pass the promise to a child inside `<Suspense>` rather than awaiting it in the page component, even when `generateStaticParams` is used. Otherwise `next dev` reports "encountered URL data during prerendering or a navigation". `next build` does not report it, so check new routes in `next dev` too.
 
+The router keeps visited pages in the document, hidden, with their component state, and runs their effects again when the visitor returns. Clear messages that would be out of date by then, and do not write shared data, such as cookies, from values a page rendered earlier.
+
 `next.config.ts` enables Cache Components, so data fetching is dynamic unless marked with `use cache`, and the `dynamic` and `runtime` route segment exports are not supported.
 
 Tailwind CSS 4 runs through the `@tailwindcss/turbopack` loader in `next.config.ts`, not PostCSS. There is no `tailwind.config`; theme tokens are in `@theme` in `src/app/globals.css`.
@@ -65,7 +67,21 @@ Tailwind CSS 4 runs through the `@tailwindcss/turbopack` loader in `next.config.
 - **CSRF:** Better Auth checks the origin of `/api/auth/*` requests; never disable that. Never change data in a GET handler. Prefer Server Actions, and check `Origin` in any other handler that changes data using the session cookie.
 - **Sign-in and sign-out:** go through `authClient` and end with a full page load, because the router keeps visited pages in the document. Keep the `pageshow` handlers, which cover pages the browser restores on Back.
 - **Error messages:** never show Better Auth's own messages, which can contain database details. Map known codes in `src/components/auth-form.tsx`.
+- **Known issue, fix before launch:** sign-up saves the user and then the password in separate requests, because `neon-http` has no interactive transactions. If the second one fails, that email can neither sign in nor sign up again.
 - **Local testing:** `BETTER_AUTH_URL` must match the port in use, or sign-in fails with "Invalid origin".
+
+## Cart conventions
+
+- **Storage:** the `cart` cookie holds product id, size and quantity, never prices. Treat it as untrusted. A cookie was chosen over a table so that guests have carts without a merge at sign-in. The cost is that carts do not follow a customer to another device. Syncing them would need a cart table per user.
+- **Sign-in and sign-out:** a guest cart is kept at sign-in. Sign-out must delete the cart, or the next person on that browser sees it. The `after` hook in `src/lib/auth.ts` does this.
+- **Writing:** only the server writes the cookies, through `saveLines()` in `src/lib/cart.ts`. It sets `cart` and `cart-count` together, so that they expire together. Do not save the cart just to refresh the page, because that can overwrite a change another tab is making; `syncCart()` shows how.
+- **Prices and stock:** read them from the database every time, not from the cached catalogue. Refuse quantities above the stock, and limit what is shown if the stock dropped later.
+- **Quantity changes:** send the new total and the quantity the page was showing. The change is refused if the cart has changed since, for example in another tab.
+- **Access:** the cart actions are public on purpose, because guests have carts. They must only touch the caller's own cookies.
+- **Header count:** the header and product pages are static, so the browser reads the number of units from `cart-count`. It is only for display.
+- **Client code:** call the cart actions through `useCartAction()`. Without it, a failed request replaces the page with an error screen, and old messages are still there when the visitor comes back.
+- **Wording:** call it "Cart", not "Bag", because "Bags" is a category.
+- **Checkout:** the cart does not reserve stock. A checkout must check the stock again and reduce it atomically.
 
 ## Database conventions
 

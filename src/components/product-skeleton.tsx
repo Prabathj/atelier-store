@@ -24,6 +24,7 @@ export function ProductSkeleton() {
         <div className="mt-5 h-5 w-20 bg-surface" />
         <div className="mt-stack h-12 w-full bg-surface" />
         <div className="mt-stack h-[6.5rem] border-y" />
+        <div className="mt-stack h-12 w-full bg-surface" />
       </div>
     </div>
   );

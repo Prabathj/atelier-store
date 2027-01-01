@@ -3,7 +3,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createAuthMiddleware } from "better-auth/api";
 
 import { db } from "@/db";
-import { CART_COOKIE_NAME, COUNT_COOKIE_NAME } from "@/lib/cart-count";
+import { CART_COOKIE_NAME, CHECKOUT_COOKIE_NAME, COUNT_COOKIE_NAME } from "@/lib/cart-count";
 import { env } from "@/lib/env";
 
 // Server code reads the session through src/lib/session.ts.
@@ -33,7 +33,7 @@ export const auth = betterAuth({
     after: createAuthMiddleware(async (ctx) => {
       if (ctx.path !== "/sign-out") return;
       // The cart is in the browser, so without this the next person to use it would see the cart.
-      for (const name of [CART_COOKIE_NAME, COUNT_COOKIE_NAME]) {
+      for (const name of [CART_COOKIE_NAME, COUNT_COOKIE_NAME, CHECKOUT_COOKIE_NAME]) {
         ctx.setCookie(name, "", { path: "/", maxAge: 0 });
       }
     }),

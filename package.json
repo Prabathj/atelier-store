@@ -12,7 +12,8 @@
     "db:migrate": "node --env-file-if-exists=.env.local node_modules/drizzle-kit/bin.cjs migrate",
     "db:seed": "tsx --env-file=.env --env-file-if-exists=.env.local src/db/seed.ts",
     "db:studio": "node --env-file-if-exists=.env.local node_modules/drizzle-kit/bin.cjs studio",
-    "auth:set-role": "tsx --env-file=.env --env-file-if-exists=.env.local src/db/set-role.ts"
+    "auth:set-role": "tsx --env-file=.env --env-file-if-exists=.env.local src/db/set-role.ts",
+    "orders:reconcile": "tsx --env-file=.env --env-file-if-exists=.env.local src/db/reconcile-orders.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
@@ -20,7 +21,8 @@
     "drizzle-orm": "^0.45.4",
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "stripe": "^23.4.0"
   },
   "devDependencies": {
     "@next/env": "16.5.3",

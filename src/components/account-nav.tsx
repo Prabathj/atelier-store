@@ -11,7 +11,10 @@ export function AccountNav() {
     <nav aria-label="Account" className="max-md:border-b max-md:pb-2">
       <ul className="flex flex-wrap gap-x-6 md:flex-col">
         <li>
-          <NavLink href="/account">Account information</NavLink>
+          <SectionLink href="/account">Account information</SectionLink>
+        </li>
+        <li>
+          <SectionLink href="/account/orders">Orders</SectionLink>
         </li>
         <Suspense>
           <AdminItem />
@@ -21,6 +24,21 @@ export function AccountNav() {
         </li>
       </ul>
     </nav>
+  );
+}
+
+/** The current page is not known until request time on routes such as /account/orders/[id]. */
+function SectionLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Suspense
+      fallback={
+        <Link href={href} className="link-nav">
+          {children}
+        </Link>
+      }
+    >
+      <NavLink href={href}>{children}</NavLink>
+    </Suspense>
   );
 }
 

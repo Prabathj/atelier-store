@@ -1,10 +1,12 @@
 // The number shown in the header's Cart link. The header is on static pages, so the browser reads
 // it from its own cookie, which holds nothing but the number. The cart itself is in
 // src/lib/cart.ts. Only the server writes either cookie, always both together, so they expire at
-// the same time. Sign-out deletes both, in src/lib/auth.ts. Safe to import from client and server code.
+// the same time. Sign-out deletes them, in src/lib/auth.ts. Safe to import from client and server code.
 
 export const CART_COOKIE_NAME = "cart";
 export const COUNT_COOKIE_NAME = "cart-count";
+/** The order this browser is paying for. Not readable in the browser. */
+export const CHECKOUT_COOKIE_NAME = "checkout-order";
 
 const CHANGE_EVENT = "cart-count-change";
 

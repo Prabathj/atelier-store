@@ -29,6 +29,12 @@ function getErrorMessage({ code, status }: { code?: string; status: number }) {
   }
 }
 
+/** Only known places, so that a link to this page cannot send people to another site. */
+function getDestination() {
+  const from = new URLSearchParams(window.location.search).get("from");
+  return from === "cart" ? "/cart" : "/account";
+}
+
 export function AuthForm({ mode }: AuthFormProps) {
   const id = useId();
   const [error, setError] = useState<string>();
@@ -59,8 +65,7 @@ export function AuthForm({ mode }: AuthFormProps) {
 
       if (!result.error) {
         // A full page load drops anything the router kept from before the sign-in.
-        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-        window.location.assign("/account");
+        window.location.assign(getDestination());
         return;
       }
       setError(getErrorMessage(result.error));

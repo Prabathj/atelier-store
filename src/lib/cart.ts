@@ -11,7 +11,12 @@ import { products } from "@/db/schema";
 import { CART_COOKIE_NAME, COUNT_COOKIE_NAME } from "@/lib/cart-count";
 import { env } from "@/lib/env";
 
-const COOKIE_MAX_AGE = 60 * 60 * 24 * 30;
+export const cookieOptions = {
+  sameSite: "lax",
+  secure: env.BETTER_AUTH_URL.startsWith("https:"),
+  path: "/",
+  maxAge: 60 * 60 * 24 * 30,
+} as const;
 
 /** Different items, not units. Keeps the cookie well under the browser limit of 4 KB. */
 export const MAX_CART_LINES = 30;
@@ -46,6 +51,18 @@ export type Cart = {
 
 export function isSameItem(a: Omit<SavedLine, "quantity">, b: Omit<SavedLine, "quantity">) {
   return a.productId === b.productId && a.size === b.size;
+}
+
+/**
+ * What can be bought now, and for how much. Checkout compares it with what the page was showing,
+ * so that nobody pays for something they have not seen.
+ */
+export function getCartVersion(lines: CartLine[]) {
+  return JSON.stringify(
+    lines
+      .filter(({ quantity }) => quantity > 0)
+      .map(({ productId, size, quantity, price }) => [productId, size, quantity, price]),
+  );
 }
 
 /** Drops anything that is not a valid line, and merges repeated items. */
@@ -99,17 +116,11 @@ export async function saveLines(lines: CartLine[]) {
   const value = JSON.stringify(
     lines.map(({ productId, size, savedQuantity }) => [productId, size, savedQuantity]),
   );
-  const options = {
-    sameSite: "lax",
-    secure: env.BETTER_AUTH_URL.startsWith("https:"),
-    path: "/",
-    maxAge: COOKIE_MAX_AGE,
-  } as const;
 
   const cookieStore = await cookies();
-  cookieStore.set(CART_COOKIE_NAME, value, { ...options, httpOnly: true });
+  cookieStore.set(CART_COOKIE_NAME, value, { ...cookieOptions, httpOnly: true });
   // Readable in the browser, because the header is on static pages.
-  cookieStore.set(COUNT_COOKIE_NAME, String(countUnits(lines)), options);
+  cookieStore.set(COUNT_COOKIE_NAME, String(countUnits(lines)), cookieOptions);
 }
 
 /** Adds current product details, price and stock. Leaves out items the store no longer lists. */

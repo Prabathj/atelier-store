@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 import { AuthForm } from "@/components/auth-form";
+import { AuthSwitchLink } from "@/components/auth-switch-link";
 
 export const metadata: Metadata = {
   title: "Create an account | Atelier Store",
@@ -15,9 +15,7 @@ export default function SignUpPage() {
         <AuthForm mode="sign-up" />
         <p className="mt-stack text-muted">
           Already have an account?{" "}
-          <Link href="/sign-in" className="link text-ink">
-            Sign in
-          </Link>
+          <AuthSwitchLink href="/sign-in">Sign in</AuthSwitchLink>
         </p>
       </div>
     </main>

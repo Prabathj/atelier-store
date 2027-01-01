@@ -17,6 +17,8 @@ import {
 export type CartActionState = {
   status: "idle" | "success" | "error";
   message?: string;
+  /** Where the browser goes next. Only checkout sets it. */
+  url?: string;
 };
 
 function failure(message: string): CartActionState {

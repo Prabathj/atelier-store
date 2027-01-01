@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { CartLineControls } from "@/components/cart-line-controls";
 import { CartSync } from "@/components/cart-sync";
-import { getCart, type CartLine } from "@/lib/cart";
+import { CheckoutButton } from "@/components/checkout-button";
+import { LeaveCheckout } from "@/components/checkout-status";
+import { getCart, getCartVersion, type CartLine } from "@/lib/cart";
+import { CHECKOUT_COOKIE_NAME } from "@/lib/cart-count";
 import { formatPrice } from "@/lib/product";
+import { getSession } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Cart | Atelier Store",
@@ -29,12 +34,14 @@ export default function CartPage() {
 }
 
 async function CartContents() {
-  const { lines, subtotal, count } = await getCart();
+  const [{ lines, subtotal, count }, session] = await Promise.all([getCart(), getSession()]);
+  const checkoutOpen = session !== null && (await cookies()).has(CHECKOUT_COOKIE_NAME);
 
   if (lines.length === 0) {
     return (
       <>
         <CartSync count={count} />
+        {checkoutOpen && <LeaveCheckout />}
         <p className="mt-2 text-muted">Your cart is empty.</p>
         <Link href="/new-arrivals" className="btn btn-primary mt-stack">
           See new arrivals
@@ -46,6 +53,7 @@ async function CartContents() {
   return (
     <div className="split mt-stack">
       <CartSync count={count} />
+      {checkoutOpen && <LeaveCheckout />}
       <ul className="border-t">
         {lines.map((line, index) => (
           <CartItem
@@ -64,8 +72,16 @@ async function CartContents() {
           <span className="tabular-nums">{formatPrice(subtotal)}</span>
         </p>
         <p className="mt-2 text-caption text-muted">
-          Shipping is not included. Items are not reserved while they are in your cart.
+          Free shipping within Australia. Items are not reserved until you check out.
         </p>
+        {count > 0 &&
+          (session ? (
+            <CheckoutButton cartVersion={getCartVersion(lines)} />
+          ) : (
+            <Link href="/sign-in?from=cart" className="btn btn-primary mt-stack w-full">
+              Sign in to check out
+            </Link>
+          ))}
       </section>
     </div>
   );
